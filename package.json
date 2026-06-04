@@ -1,5 +1,18 @@
 {
+  "name": "azure-terraform-agent",
+  "version": "1.0.0",
+  "description": "Azure Terraform Provisioning Agent with DOCX design document support",
+  "main": "index.js",
+  "scripts": {
+    "convert-docx": "node docx-to-json-converter.js"
+  },
   "dependencies": {
-    "git": "^0.1.5"
+    "git": "^0.1.5",
+    "docx": "^8.5.0",
+    "ajv": "^8.12.0",
+    "mammoth": "^1.7.2"
+  },
+  "devDependencies": {
+    "prettier": "^3.0.0"
   }
 }
