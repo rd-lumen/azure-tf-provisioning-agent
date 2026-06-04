@@ -2,6 +2,8 @@
 
 An intelligent agent for CenturyLink Azure landing zone Terraform automation, designed to streamline infrastructure-as-code operations across Azure subscriptions and resource groups.
 
+> **New!** The agent now supports **Detailed Design Documents** in DOCX format. Convert your design docs to JSON and let the agent implement Terraform automatically. See [Using Design Documents](#-using-design-documents) below.
+
 ## Overview
 
 The Azure Terraform Provisioning Agent is a specialized automation tool that:
@@ -12,6 +14,8 @@ The Azure Terraform Provisioning Agent is a specialized automation tool that:
 - **Routes changes intelligently** between core infrastructure and workload repositories
 - **Implements Terraform code** following CenturyLink conventions and best practices
 - **Validates implementations** using `terraform fmt` and `terraform validate`
+- **Converts design documents** from DOCX to structured JSON for Terraform automation
+- **Guides teams** through a proven 20-step workflow
 
 ## Key Features
 
@@ -39,6 +43,30 @@ The Azure Terraform Provisioning Agent is a specialized automation tool that:
 
 ## Getting Started
 
+## Getting Started
+
+### 📋 Installation for Team Members
+
+**New to the agent?** Follow the complete [INSTALLATION.md](INSTALLATION.md) guide for:
+
+- ✅ Prerequisites checklist (Azure CLI, Terraform, Git, VS Code)
+- ✅ Step-by-step installation walkthrough
+- ✅ VS Code Copilot integration
+- ✅ Testing and verification
+- ✅ Troubleshooting common issues
+
+**Quick Verification** (2 minutes):
+```bash
+# Verify prerequisites
+az --version && terraform --version && git --version
+
+# Test agent
+node docx-to-json-converter.js  # Should show usage help
+
+# Install dependencies (if needed)
+npm install
+```
+
 ### Prerequisites
 
 1. **Azure CLI**: Install [Azure CLI](https://learn.microsoft.com/en-us/cli/azure/install-azure-cli)
@@ -59,6 +87,10 @@ The Azure Terraform Provisioning Agent is a specialized automation tool that:
 
 4. **GitHub Account**: With appropriate permissions for repository cloning and branching
 
+5. **VS Code Copilot**: 
+   - Install GitHub Copilot extension
+   - Sign in with your GitHub account
+
 ### Quick Start
 
 1. **Read the Agent Specification**
@@ -66,21 +98,21 @@ The Azure Terraform Provisioning Agent is a specialized automation tool that:
    cat azure-terraform-provisioning.agent.md
    ```
 
-2. **Invoke the Agent**
-   Provide the agent with:
-   - Target environment (Azure Commercial or Azure Government)
-   - Infrastructure type to create/update
-   - Application acronym and naming preferences
-   - (Optional) Repository paths if already cloned locally
+2. **Invoke the Agent in VS Code Copilot**
+   - Press `Ctrl+Shift+I` (Windows/Linux) or `Cmd+Shift+I` (Mac)
+   - Use a prompt from [PROMPTS.md](PROMPTS.md)
+   - Follow the 20-step guided workflow
 
 3. **Follow the Workflow**
-   The agent will guide you through a 20-step conversation flow to:
+   The agent will guide you through:
    - Confirm requirements
    - Validate access
    - Discover existing resources
    - Create appropriate git branches
    - Implement Terraform code
    - Run validation checks
+
+See [INSTALLATION.md](INSTALLATION.md) for complete setup details.
 
 ## Agent Specification
 
@@ -94,25 +126,95 @@ The agent is defined in `azure-terraform-provisioning.agent.md` with comprehensi
 - **Repository Workflow**: How changes are organized and validated
 - **Output Format**: What you can expect at each checkpoint
 
-## Folder Structure
+## 📄 Using Design Documents
+
+The agent can now extract infrastructure requirements from **Detailed Design Documents** in DOCX format and automatically implement Terraform code.
+
+### Workflow
+
+#### Step 1: Convert DOCX to JSON
+
+```bash
+node docx-to-json-converter.js your-design-document.docx
+# Creates: your-design-document.json
+```
+
+The converter extracts:
+- ✅ Application details (name, acronym, domain)
+- ✅ Environment (prod/non-prod, Commercial/Government)
+- ✅ Azure resources (subscription, resource group, location)
+- ✅ Networking (VNet, subnets, address spaces)
+- ✅ Infrastructure types and resources
+- ✅ Suggested git branch naming
+
+See [DOCX-CONVERTER.md](DOCX-CONVERTER.md) for complete guide.
+
+#### Step 2: Review & Complete JSON
+
+Open the generated JSON and:
+1. Verify all extracted values
+2. Fill in any missing fields (marked with empty strings)
+3. Correct any misidentified information
+4. Save the file
+
+**Example of extracted JSON:**
+```json
+{
+  "metadata": {
+    "documentName": "MyProject_Design.docx",
+    "environment": "Azure Commercial",
+    "date": "2026-06-04"
+  },
+  "azure": {
+    "environment": "prod",
+    "subscription": { "name": "Production" },
+    "resourceGroup": { "name": "rg-myapp-prod-01" }
+  },
+  "application": {
+    "acronym": "MYAPP",
+    "name": "My Application"
+  },
+  "infrastructure": {
+    "type": "compute",
+    "description": "Web application servers"
+  }
+}
+```
+
+#### Step 3: Use with Agent
+
+Share the JSON content with the agent:
 
 ```
-azure-tf-agent/
-├── README.md                                    # This file
-├── LICENSE                                       # MIT License
-├── .gitignore                                    # Git ignore rules
-├── CONTRIBUTING.md                               # Contribution guidelines
-├── azure-terraform-provisioning.agent.md        # Agent specification
-├── azure-terraform-agent-spec.md                # Agent configuration spec
-└── docs/
-    ├── workflow.md                               # Detailed workflow guide
-    ├── routing-logic.md                          # Repository routing rules
-    ├── naming-conventions.md                     # Naming patterns
-    └── examples/
-        ├── new-resource-group.md                 # Example: Create RG
-        ├── new-subnet.md                         # Example: Create subnet
-        └── new-workload.md                       # Example: Create workload
+Here's my infrastructure design in JSON format:
+
+[paste the entire JSON content]
+
+Can you help me implement this in Terraform?
 ```
+
+The agent will:
+- Parse the design document
+- Create appropriate Terraform files
+- Route to the correct repository
+- Follow CenturyLink naming conventions
+- Validate the implementation
+
+### Example: Converting a Design Document
+
+```bash
+# 1. Convert design document
+node docx-to-json-converter.js NSTS-FWBM_Design.docx
+# Output: NSTS-FWBM_Design.json
+
+# 2. Edit JSON to complete missing fields
+# (Open in your editor, fill in required fields)
+
+# 3. In VS Code Copilot Chat, paste JSON and ask:
+# "Please implement this infrastructure design in Terraform"
+```
+
+See [PROMPTS.md](PROMPTS.md#scenario-4-using-design-documents) for detailed examples.
 
 ## Routing Logic
 
@@ -170,55 +272,163 @@ terraform validate # Validate Terraform syntax
 - `terraform apply`
 - `az` commands that modify infrastructure
 
-## Example Workflows
+## 💡 Common Prompts
 
-### Create a New Resource Group
-1. Agent asks: Target environment?
-2. You answer: "Azure Commercial"
-3. Agent asks: What infrastructure?
-4. You answer: "Create a new resource group for my app"
-5. Agent guides through naming, validation, and Terraform implementation
+Use these copy-paste prompts to get started with the agent:
+
+### Create a Resource Group
+
+```
+I want to create a new resource group in Azure Commercial.
+
+Details:
+- Application Name: MyApp
+- Environment: Production
+- Location: East US
+
+Can you guide me through the process?
+```
 
 ### Create a Subnet
-1. Agent identifies: Subnet creation (routes to core-it-infra)
-2. Gathers: Subscription ID, resource group, CIDR requirements
-3. Fetches: IP space from IPADDR file
-4. Creates: Branch `branch/20260513-JIRAID-myapp-prd-subnet-details`
-5. Implements: Terraform code in networking module
-6. Validates: Using terraform fmt and validate
-7. Reports: Files changed and next steps
 
-### Create a Workload
-1. Agent identifies: Workload-specific resource (routes to workloads-infra)
-2. Gathers: Application acronym, resource type, configuration details
-3. Creates: Branch and folder structure
-4. Implements: Using patterns from tf-modules--azure-tf-modules
-5. Validates: Terraform syntax and formatting
-6. Reports: Summary and validation status
+```
+I need to add a subnet for my application.
+
+Details:
+- Subnet Name: app-subnet-prod-01
+- VNet: core-vnet-prod
+- App Acronym: MYAPP
+- Environment: Production
+- Let the agent allocate the CIDR block
+
+Can you create the subnet and allocate IP space?
+```
+
+### Provision Workload Resources
+
+```
+I need to create VMs for my application.
+
+Details:
+- Environment: Non-Production
+- Application: WebApp
+- Acronym: WEBAPP
+- Resource Type: Virtual Machines (2x Standard_B2s)
+- Location: East US
+
+Please create the Terraform code.
+```
+
+### Use a Design Document
+
+```
+I have a design document for my infrastructure project.
+
+Here's my design in JSON:
+[paste your JSON design document]
+
+Can you implement this in Terraform?
+```
+
+**See [PROMPTS.md](PROMPTS.md) for more examples and variations.**
+
+## 📚 Documentation & Guides
+
+| Guide | Purpose |
+|-------|---------|
+| [INSTALLATION.md](INSTALLATION.md) | Complete setup guide for team members |
+| [PROMPTS.md](PROMPTS.md) | Common scenarios and copy-paste prompts |
+| [DOCX-CONVERTER.md](DOCX-CONVERTER.md) | DOCX to JSON conversion guide |
+| [azure-terraform-provisioning.agent.md](azure-terraform-provisioning.agent.md) | Complete agent specification |
+| [azure-terraform-agent-spec.md](azure-terraform-agent-spec.md) | Agent configuration reference |
+
+## Folder Structure
+
+```
+azure-tf-agent/
+├── README.md                                    # This file
+├── INSTALLATION.md                              # Team setup guide (NEW)
+├── PROMPTS.md                                   # Common prompts (NEW)
+├── DOCX-CONVERTER.md                            # DOCX converter guide (NEW)
+├── docx-to-json-converter.js                    # DOCX→JSON tool (NEW)
+├── LICENSE                                       # MIT License
+├── .gitignore                                    # Git ignore rules
+├── CONTRIBUTING.md                               # Contribution guidelines
+├── package.json                                  # Node.js dependencies
+├── azure-terraform-provisioning.agent.md        # Agent specification
+├── azure-terraform-agent-spec.md                # Agent configuration spec
+└── docs/
+    ├── workflow.md                               # Detailed workflow guide
+    ├── routing-logic.md                          # Repository routing rules
+    ├── naming-conventions.md                     # Naming patterns
+    └── examples/
+        ├── new-resource-group.md                 # Example: Create RG
+        ├── new-subnet.md                         # Example: Create subnet
+        └── new-workload.md                       # Example: Create workload
+```
 
 ## Common Issues & Troubleshooting
 
-### Authentication Issues
-**Problem**: "Not authenticated with Azure CLI"
-**Solution**: Run `az login` and select the appropriate subscription
+### Installation & Setup Issues
 
-**Problem**: "No access to subscription"
-**Solution**: Verify subscription permissions with your administrator
+**Problem**: "Azure CLI not found"  
+**Solution**: Follow [INSTALLATION.md - Azure CLI section](INSTALLATION.md#step-1-verify-prerequisites)
 
-### Repository Issues
-**Problem**: "Repository not found locally"
-**Solution**: Agent will ask before cloning. Ensure you have GitHub access.
+**Problem**: "Copilot extension not installed"  
+**Solution**: Open VS Code Extensions (`Ctrl+Shift+X`), search "GitHub Copilot", click Install
 
-**Problem**: "Cannot create branch"
-**Solution**: Ensure you have write permissions to the target repository
+**Problem**: "npm install fails"  
+**Solution**: See [INSTALLATION.md - npm install section](INSTALLATION.md#issue-npm-install-fails)
 
-### Terraform Issues
-**Problem**: "terraform validate" fails
-**Solution**: Review the validation error and check for:
-- Missing variable definitions
-- Incorrect provider configuration
-- Module references
-- Syntax errors
+### Agent Usage Issues
+
+**Problem**: "Agent not responding to prompts"  
+**Solution**: 
+1. Ensure Copilot Chat is open (`Ctrl+Shift+I`)
+2. Use a prompt from [PROMPTS.md](PROMPTS.md)
+3. Verify agent file path is correct
+4. Restart VS Code
+
+**Problem**: "Missing required information"  
+**Solution**: Agent will prompt for missing details. Provide:
+- Environment type (Azure Commercial or Government)
+- Subscription ID or resource group name
+- Application acronym
+- Resource location
+
+**Problem**: "Terraform validation fails"  
+**Solution**:
+1. Review the validation error message
+2. Check for missing variables or incorrect references
+3. Ask agent to explain the error
+4. Use `terraform fmt` to fix formatting
+
+### DOCX Conversion Issues
+
+**Problem**: "Fields not extracted correctly from DOCX"  
+**Solution**: 
+- The converter uses keyword matching
+- Ensure your DOCX has clear section headers
+- Manually edit the JSON output to correct values
+- See [DOCX-CONVERTER.md - Tips for Best Results](DOCX-CONVERTER.md#tips-for-best-results)
+
+**Problem**: "Invalid JSON output from converter"  
+**Solution**: 
+1. Open the generated JSON in a JSON editor
+2. Check for syntax errors (missing commas, quotes)
+3. Use [JSONLint.com](https://jsonlint.com) to validate
+4. Manually fix formatting and save
+
+### Repository Access Issues
+
+**Problem**: "Cannot create branch or access repo"  
+**Solution**: 
+1. Verify GitHub credentials: `git config user.name`
+2. Test GitHub access: `ssh -T git@github.com`
+3. Check repository permissions with your team lead
+4. Ensure you have write access to the repository
+
+**For more troubleshooting**, see the complete [INSTALLATION.md](INSTALLATION.md) guide.
 
 ## Contribution Guidelines
 
@@ -228,12 +438,75 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for details on:
 - Submitting updates to agent logic
 - Testing changes
 
+## Team Deployment Checklist
+
+For rolling out the agent to your team:
+
+### Pre-Deployment
+- [ ] All team members have prerequisites installed (Azure CLI, Terraform, Git)
+- [ ] Team members have GitHub Copilot extension in VS Code
+- [ ] GitHub repository access verified for all team members
+- [ ] Documentation reviewed: README.md, INSTALLATION.md, PROMPTS.md
+
+### Deployment
+- [ ] Clone/share agent repository with team
+- [ ] Run `npm install` to set up dependencies
+- [ ] Verify DOCX converter: `node docx-to-json-converter.js`
+- [ ] Test agent with sample prompt from PROMPTS.md
+
+### Team Training
+- [ ] Share INSTALLATION.md with team members
+- [ ] Demo the agent with a simple resource group creation
+- [ ] Review PROMPTS.md for common scenarios
+- [ ] Discuss team naming conventions and best practices
+
+### Post-Deployment
+- [ ] Create support channel (Slack/Teams) for questions
+- [ ] Share links to documentation
+- [ ] Schedule follow-up training if needed
+- [ ] Gather feedback for improvements
+
+---
+
 ## Support & Feedback
 
-For issues, questions, or feedback:
-1. Check the [docs/](docs/) folder for detailed guides
-2. Review the agent specification for constraints and conventions
-3. Contact the CenturyLink infrastructure team
+### Built-in Help
+
+Get help directly in the agent:
+
+```bash
+# DOCX converter help
+node docx-to-json-converter.js
+
+# View documentation
+cat INSTALLATION.md      # Setup guide
+cat PROMPTS.md           # Common prompts
+cat DOCX-CONVERTER.md    # Conversion guide
+```
+
+### Documentation Resources
+
+| Document | Use Case |
+|----------|----------|
+| [README.md](README.md) | Overview and features |
+| [INSTALLATION.md](INSTALLATION.md) | Team member setup |
+| [PROMPTS.md](PROMPTS.md) | Common scenarios & examples |
+| [DOCX-CONVERTER.md](DOCX-CONVERTER.md) | DOCX to JSON conversion |
+| [azure-terraform-provisioning.agent.md](azure-terraform-provisioning.agent.md) | Complete agent specification |
+
+### Getting Help
+
+**Installation Issues**  
+→ See [INSTALLATION.md](INSTALLATION.md) troubleshooting section
+
+**How to Use the Agent**  
+→ See [PROMPTS.md](PROMPTS.md) for common scenarios
+
+**DOCX Conversion Problems**  
+→ See [DOCX-CONVERTER.md](DOCX-CONVERTER.md) troubleshooting
+
+**General Questions**  
+→ Contact the Azure Infrastructure Team
 
 ## License
 
