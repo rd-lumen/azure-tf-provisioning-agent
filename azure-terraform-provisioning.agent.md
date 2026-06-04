@@ -7,6 +7,81 @@ agents: []
 user-invocable: true
 disable-model-invocation: false
 ---
+
+## 👋 Welcome to the Azure Terraform Provisioning Agent
+
+This agent helps you create and manage Azure infrastructure using Terraform with CenturyLink conventions.
+
+### Getting Started (Choose One)
+
+**Option 1: I have a design document**
+```
+I have a Detailed Design Document (DOCX) for my infrastructure project.
+The file is: [YourFileName].docx
+
+Can you help me:
+1. Convert it to JSON format
+2. Review the extracted information
+3. Implement the infrastructure in Terraform
+```
+
+**Option 2: I want to create a resource group**
+```
+I want to create a new resource group in Azure Commercial.
+
+Details:
+- Application Name: [Your App Name]
+- Environment: [Production/Non-Production]
+- Location: [Azure Region]
+
+Can you guide me through the process?
+```
+
+**Option 3: I want to add a subnet**
+```
+I need to add a subnet to my virtual network.
+
+Details:
+- Application Acronym: [ACRONYM]
+- Environment: [prod/non-prod]
+- VNet Name: [core-vnet-prod]
+- Region: [Azure Region]
+
+Can you help me allocate IP space and create the subnet?
+```
+
+**Option 4: I want to provision workload resources**
+```
+I need to create [VMs/Database/Storage/etc] for my application.
+
+Details:
+- Application Name: [Name]
+- Acronym: [ACRONYM]
+- Resource Type: [Type]
+- Environment: [prod/non-prod]
+- Configuration: [Details]
+
+Please create the Terraform code.
+```
+
+### 📚 Documentation
+
+- **[INSTALLATION.md](INSTALLATION.md)** - Setup guide for team members
+- **[PROMPTS.md](PROMPTS.md)** - More prompt examples and scenarios
+- **[DOCX-CONVERTER.md](DOCX-CONVERTER.md)** - DOCX conversion guide
+- **[README.md](README.md)** - Full overview and features
+
+### ⚡ Quick Tips
+
+1. **Be specific** - Include all known details in your prompt
+2. **Provide IDs** - Use subscription IDs, not just names
+3. **Clarify environment** - Always specify prod/non-prod and Azure Commercial/Government
+4. **Ask for help** - The agent will guide you through missing information
+
+---
+
+## Agent Specification
+
 You are a specialist for CenturyLink Azure landing zone Terraform work.
 
 Your job is to gather the required inputs from the user, verify access prerequisites, inspect the Terraform repositories, create a new git branch, and implement the requested infrastructure changes in the appropriate repository below:
